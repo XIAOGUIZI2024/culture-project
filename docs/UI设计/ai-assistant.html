@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 非遗问答 — 岭南遗韵</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700;900&family=Noto+Sans+SC:wght@300;400;500;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1A1A2E;
+      --night: #16213E;
+      --gold: #C9A96E;
+      --paper: #E8D5B7;
+      --vermilion: #B8432F;
+      --rice: #F5F0E8;
+      --gold-dim: rgba(201, 169, 110, 0.15);
+      --gold-glow: rgba(201, 169, 110, 0.4);
+      --surface: #1E1E36;
+      --border: rgba(255,255,255,0.06);
+      --font-display: 'Noto Serif SC', 'Playfair Display', serif;
+      --font-body: 'Noto Sans SC', 'Inter', sans-serif;
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 16px;
+      --radius-full: 100px;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-body);
+      background: var(--ink);
+      color: var(--rice);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+      display: flex; flex-direction: column; min-height: 100vh;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+    img { display: block; max-width: 100%; }
+
+    .container { width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 var(--space-lg); }
+
+    .gold-line {
+      width: 100%; height: 1px; border: none; opacity: 0.6;
+      background: linear-gradient(90deg, transparent 0%, var(--gold) 15%, var(--gold) 85%, transparent 100%);
+    }
+
+    /* ===== Navigation ===== */
+    .nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: var(--space-md) 0;
+      background: rgba(26,26,46,0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(201, 169, 110, 0.1);
+    }
+    .nav__inner { display: flex; align-items: center; justify-content: space-between; }
+    .nav__brand {
+      font-family: var(--font-display); font-size: 1.5rem; font-weight: 900;
+      color: var(--gold); letter-spacing: 0.1em;
+    }
+    .nav__brand span {
+      font-weight: 400; color: var(--rice); font-size: 0.875rem;
+      margin-left: var(--space-sm); letter-spacing: 0.05em; vertical-align: middle;
+    }
+    .nav__links { display: flex; align-items: center; gap: var(--space-lg); list-style: none; }
+    .nav__link {
+      font-size: 0.875rem; font-weight: 400; letter-spacing: 0.05em;
+      color: var(--paper); opacity: 0.7; transition: opacity 0.2s ease, color 0.2s ease;
+      position: relative;
+    }
+    .nav__link:hover, .nav__link:focus-visible { opacity: 1; color: var(--gold); }
+    .nav__link::after {
+      content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 1px;
+      background: var(--gold); transition: width 0.3s ease;
+    }
+    .nav__link:hover::after { width: 100%; }
+    .nav__lang-toggle {
+      font-size: 0.75rem; padding: 4px 12px; border: 1px solid var(--gold);
+      border-radius: 100px; color: var(--gold); letter-spacing: 0.1em;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .nav__lang-toggle:hover { background: var(--gold); color: var(--ink); }
+
+    /* ===== Chat Layout ===== */
+    .chat-page {
+      flex: 1; display: flex; flex-direction: column;
+      padding-top: 72px;
+    }
+
+    .chat-container {
+      flex: 1; display: flex; flex-direction: column;
+      max-width: 800px; width: 100%; margin: 0 auto;
+      padding: 0 var(--space-lg);
+    }
+
+    /* ===== Welcome State ===== */
+    .chat-welcome {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center; padding: var(--space-xl);
+    }
+
+    .chat-welcome__icon {
+      width: 64px; height: 64px; border-radius: 50%;
+      background: var(--gold-dim); border: 1px solid rgba(201, 169, 110, 0.3);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: var(--space-lg);
+    }
+
+    .chat-welcome__icon svg { width: 28px; height: 28px; color: var(--gold); }
+
+    .chat-welcome__title {
+      font-family: var(--font-display);
+      font-size: 1.5rem; font-weight: 700;
+      color: var(--rice); margin-bottom: var(--space-sm);
+    }
+
+    .chat-welcome__desc {
+      font-size: 0.875rem; color: var(--paper); opacity: 0.5;
+      max-width: 400px; line-height: 1.7;
+      margin-bottom: var(--space-xl);
+    }
+
+    .chat-welcome__suggestions {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: var(--space-sm); width: 100%; max-width: 520px;
+    }
+
+    .suggestion-btn {
+      padding: 14px 18px;
+      background: var(--surface);
+      border: 1px solid rgba(201, 169, 110, 0.12);
+      border-radius: var(--radius-md);
+      text-align: left;
+      font-size: 0.8rem; color: var(--paper); opacity: 0.7;
+      transition: border-color 0.2s ease, opacity 0.2s ease, background 0.2s ease;
+      line-height: 1.5;
+    }
+
+    .suggestion-btn:hover {
+      border-color: var(--gold); opacity: 1;
+      background: rgba(201, 169, 110, 0.05);
+    }
+
+    .suggestion-btn__label {
+      font-size: 0.65rem; color: var(--gold); opacity: 0.6;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    /* ===== Chat Messages ===== */
+    .chat-messages {
+      flex: 1; overflow-y: auto;
+      padding: var(--space-xl) 0;
+      display: none; flex-direction: column; gap: var(--space-lg);
+    }
+
+    .chat-messages--active { display: flex; }
+    .chat-welcome--hidden { display: none; }
+
+    .message {
+      display: flex; gap: var(--space-md);
+      max-width: 680px;
+    }
+
+    .message--user {
+      align-self: flex-end; flex-direction: row-reverse;
+    }
+
+    .message__avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem;
+    }
+
+    .message--ai .message__avatar {
+      background: var(--gold-dim); border: 1px solid rgba(201, 169, 110, 0.3);
+      color: var(--gold);
+    }
+
+    .message--user .message__avatar {
+      background: rgba(184, 67, 47, 0.15); border: 1px solid rgba(184, 67, 47, 0.3);
+      color: var(--vermilion);
+    }
+
+    .message__bubble {
+      padding: var(--space-md) var(--space-lg);
+      border-radius: var(--radius-md);
+      font-size: 0.875rem; line-height: 1.7;
+    }
+
+    .message--ai .message__bubble {
+      background: var(--surface);
+      border: 1px solid rgba(201, 169, 110, 0.1);
+      color: var(--paper);
+      border-top-left-radius: var(--radius-sm);
+    }
+
+    .message--user .message__bubble {
+      background: rgba(201, 169, 110, 0.12);
+      border: 1px solid rgba(201, 169, 110, 0.2);
+      color: var(--rice);
+      border-top-right-radius: var(--radius-sm);
+    }
+
+    .message__time {
+      font-size: 0.6rem; color: var(--paper); opacity: 0.3;
+      margin-top: var(--space-xs);
+    }
+
+    /* ===== Typing Indicator ===== */
+    .typing-indicator {
+      display: none; align-items: center; gap: var(--space-md);
+      max-width: 680px;
+    }
+
+    .typing-indicator--active { display: flex; }
+
+    .typing-indicator__avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--gold-dim); border: 1px solid rgba(201, 169, 110, 0.3);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem; color: var(--gold);
+    }
+
+    .typing-indicator__dots {
+      display: flex; gap: 4px;
+      padding: var(--space-md) var(--space-lg);
+      background: var(--surface);
+      border: 1px solid rgba(201, 169, 110, 0.1);
+      border-radius: var(--radius-md);
+      border-top-left-radius: var(--radius-sm);
+    }
+
+    .typing-indicator__dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--gold); opacity: 0.4;
+      animation: typingPulse 1.4s ease-in-out infinite;
+    }
+
+    .typing-indicator__dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-indicator__dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes typingPulse {
+      0%, 60%, 100% { opacity: 0.4; transform: scale(1); }
+      30% { opacity: 1; transform: scale(1.2); }
+    }
+
+    /* ===== Chat Input ===== */
+    .chat-input-area {
+      padding: var(--space-lg) 0 var(--space-xl);
+      border-top: 1px solid rgba(201, 169, 110, 0.08);
+    }
+
+    .chat-input-wrap {
+      display: flex; align-items: flex-end; gap: var(--space-sm);
+      background: var(--surface);
+      border: 1px solid rgba(201, 169, 110, 0.15);
+      border-radius: var(--radius-lg);
+      padding: var(--space-sm) var(--space-sm) var(--space-sm) var(--space-lg);
+      transition: border-color 0.2s ease;
+    }
+
+    .chat-input-wrap:focus-within { border-color: var(--gold); }
+
+    .chat-input {
+      flex: 1; border: none; background: none;
+      color: var(--rice); font-family: var(--font-body);
+      font-size: 0.875rem; resize: none;
+      min-height: 24px; max-height: 120px;
+      line-height: 1.5; padding: 6px 0;
+    }
+
+    .chat-input::placeholder { color: var(--paper); opacity: 0.3; }
+    .chat-input:focus { outline: none; }
+
+    .chat-send-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--gold); color: var(--ink);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .chat-send-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 16px rgba(201, 169, 110, 0.3);
+    }
+
+    .chat-send-btn svg { width: 16px; height: 16px; }
+
+    .chat-input-hint {
+      text-align: center; font-size: 0.65rem;
+      color: var(--paper); opacity: 0.25;
+      margin-top: var(--space-sm);
+    }
+
+    /* ===== Footer ===== */
+    .footer {
+      padding: var(--space-lg) 0;
+      border-top: 1px solid rgba(201, 169, 110, 0.1);
+    }
+    .footer__inner { display: flex; align-items: center; justify-content: space-between; }
+    .footer__brand {
+      font-family: var(--font-display); font-size: 1rem;
+      color: var(--gold); letter-spacing: 0.1em;
+    }
+    .footer__copy { font-size: 0.75rem; color: var(--paper); opacity: 0.4; }
+    .footer__links { display: flex; gap: var(--space-lg); list-style: none; }
+    .footer__link {
+      font-size: 0.75rem; color: var(--paper); opacity: 0.5;
+      transition: opacity 0.2s ease;
+    }
+    .footer__link:hover { opacity: 1; color: var(--gold); }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 640px) {
+      .nav__links { display: none; }
+      .chat-welcome__suggestions { grid-template-columns: 1fr; }
+      .footer__inner { flex-direction: column; gap: var(--space-md); text-align: center; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+
+    :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="nav">
+    <div class="container nav__inner">
+      <a href="index.html" class="nav__brand">岭南遗韵<span>Lingnan Heritage</span></a>
+      <ul class="nav__links">
+        <li><a href="index.html" class="nav__link" data-i18n="nav.explore">探索非遗</a></li>
+        <li><a href="index.html#featured" class="nav__link" data-i18n="nav.featured">精选视频</a></li>
+        <li><a href="index.html#latest" class="nav__link" data-i18n="nav.latest">最新发布</a></li>
+        <li><a href="ai-assistant.html" class="nav__link" style="color:var(--gold);opacity:1" data-i18n="nav.ai">AI 问答</a></li>
+        <li><button class="nav__lang-toggle" onclick="toggleLang()">EN / 中</button></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Chat Page -->
+  <div class="chat-page">
+    <div class="chat-container">
+
+      <!-- Welcome State -->
+      <div class="chat-welcome" id="chatWelcome">
+        <div class="chat-welcome__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <h1 class="chat-welcome__title" data-i18n="welcome.title">AI 非遗问答助手</h1>
+        <p class="chat-welcome__desc" data-i18n="welcome.desc">
+          向我提问关于岭南非遗文化的任何问题——历史渊源、技艺特点、体验方式，我都可以为你解答。
+        </p>
+        <div class="chat-welcome__suggestions">
+          <button class="suggestion-btn" onclick="askSuggestion(this)">
+            <p class="suggestion-btn__label" data-i18n="sug.label1">历史</p>
+            <p data-i18n="sug.q1">粤剧是什么时候被列入非遗名录的？</p>
+          </button>
+          <button class="suggestion-btn" onclick="askSuggestion(this)">
+            <p class="suggestion-btn__label" data-i18n="sug.label2">技艺</p>
+            <p data-i18n="sug.q2">广绣和苏绣有什么区别？</p>
+          </button>
+          <button class="suggestion-btn" onclick="askSuggestion(this)">
+            <p class="suggestion-btn__label" data-i18n="sug.label3">体验</p>
+            <p data-i18n="sug.q3">在广州哪里可以体验醒狮课程？</p>
+          </button>
+          <button class="suggestion-btn" onclick="askSuggestion(this)">
+            <p class="suggestion-btn__label" data-i18n="sug.label4">故事</p>
+            <p data-i18n="sug.q4">岭南醒狮的起源有什么传说？</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- Chat Messages -->
+      <div class="chat-messages" id="chatMessages">
+        <!-- Messages will be inserted here dynamically -->
+      </div>
+
+      <!-- Typing Indicator -->
+      <div class="typing-indicator" id="typingIndicator">
+        <div class="typing-indicator__avatar">AI</div>
+        <div class="typing-indicator__dots">
+          <span class="typing-indicator__dot"></span>
+          <span class="typing-indicator__dot"></span>
+          <span class="typing-indicator__dot"></span>
+        </div>
+      </div>
+
+      <!-- Chat Input -->
+      <div class="chat-input-area">
+        <div class="chat-input-wrap">
+          <textarea class="chat-input" id="chatInput" rows="1"
+            placeholder="输入你的问题…" data-i18n-placeholder="input.placeholder"
+            onkeydown="handleKeyDown(event)"></textarea>
+          <button class="chat-send-btn" onclick="sendMessage()" aria-label="发送">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+          </button>
+        </div>
+        <p class="chat-input-hint" data-i18n="input.hint">AI 助手基于岭南非遗文化知识库回答，内容仅供参考</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div>
+        <p class="footer__brand">岭南遗韵</p>
+        <p class="footer__copy">© 2024 岭南遗韵 — 传承不应被遗忘</p>
+      </div>
+      <ul class="footer__links">
+        <li><a href="#" class="footer__link">关于我们</a></li>
+        <li><a href="#" class="footer__link">联系方式</a></li>
+        <li><a href="#" class="footer__link">隐私政策</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script>
+    // Chat state
+    let chatActive = false;
+
+    function activateChat() {
+      if (!chatActive) {
+        chatActive = true;
+        document.getElementById('chatWelcome').classList.add('chat-welcome--hidden');
+        document.getElementById('chatMessages').classList.add('chat-messages--active');
+      }
+    }
+
+    function sendMessage() {
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      activateChat();
+      addMessage('user', text);
+      input.value = '';
+      input.style.height = 'auto';
+
+      // Show typing indicator
+      document.getElementById('typingIndicator').classList.add('typing-indicator--active');
+
+      // Simulate AI response
+      setTimeout(() => {
+        document.getElementById('typingIndicator').classList.remove('typing-indicator--active');
+        const response = getAIResponse(text);
+        addMessage('ai', response);
+      }, 1500 + Math.random() * 1000);
+    }
+
+    function addMessage(role, text) {
+      const messages = document.getElementById('chatMessages');
+      const now = new Date();
+      const timeStr = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+
+      const msg = document.createElement('div');
+      msg.className = `message message--${role}`;
+      msg.innerHTML = `
+        <div class="message__avatar">${role === 'ai' ? 'AI' : '你'}</div>
+        <div>
+          <div class="message__bubble">${text}</div>
+          <p class="message__time">${timeStr}</p>
+        </div>
+      `;
+      messages.appendChild(msg);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    function askSuggestion(btn) {
+      const text = btn.querySelector('p:last-child').textContent;
+      document.getElementById('chatInput').value = text;
+      sendMessage();
+    }
+
+    function handleKeyDown(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    }
+
+    // Simple response simulation
+    function getAIResponse(question) {
+      const q = question.toLowerCase();
+      if (q.includes('粤剧') && q.includes('非遗')) {
+        return '粤剧于2006年5月被列入第一批国家级非物质文化遗产名录，2009年9月被联合国教科文组织列入人类非物质文化遗产代表作名录。粤剧又称"广东大戏"或"广府大戏"，源自南戏，自明朝嘉靖年间开始在广东、广西出现，是糅合唱念做打、乐师配乐、戏台服饰、抽象形体的表演艺术。';
+      }
+      if (q.includes('广绣') && q.includes('苏绣')) {
+        return '广绣和苏绣同属中国四大名绣，但风格差异明显：<br><br><strong>广绣</strong>（岭南绣）色彩浓烈、构图饱满，善用金银线，题材多为岭南风物如荔枝、木棉，针法以"洒插针"见长。<br><br><strong>苏绣</strong>（江南绣）色彩淡雅、线条细腻，追求"以针代笔"的绘画效果，以"双面绣"闻名。<br><br>简单来说：广绣像岭南人——热烈奔放；苏绣像江南水乡——温婉含蓄。';
+      }
+      if (q.includes('醒狮') && q.includes('体验')) {
+        return '在广州体验醒狮课程，推荐以下地点：<br><br>1. <strong>广州醒狮文化体验馆</strong>（荔湾区）— 提供入门体验课，约2小时，含基本步法和鼓法教学<br>2. <strong>佛山祖庙醒狮训练基地</strong> — 佛山是醒狮发源地之一，有更系统的课程<br>3. <strong>各社区文化中心</strong> — 荔湾、越秀等区常有免费或低价的醒狮体验活动<br><br>建议先从体验课开始，感受醒狮的基本步法和鼓点节奏。';
+      }
+      if (q.includes('醒狮') && (q.includes('起源') || q.includes('传说'))) {
+        return '关于醒狮的起源，最广为流传的是"年兽传说"：<br><br>相传远古时期，广东地区常有怪兽出没，形似狮子，村民称之为"年兽"。一位老者梦见神仙指示，用竹篾扎成狮头，披上彩布，配合锣鼓声舞动，年兽被吓退。此后每逢节庆，人们便舞狮驱邪纳福。<br><br>历史上，醒狮更可能与唐宋时期的"太平乐"狮舞有关，随中原移民南迁至岭南后，融合了武术元素，发展出独特的南狮风格。佛山是南狮的重要发源地，其"佛山狮头"扎作技艺本身也是一项非遗。';
+      }
+      return '这是一个很好的问题！岭南非遗文化博大精深，涵盖了粤剧、醒狮、广绣、陶瓷、剪纸等众多门类。每一项非遗都有其独特的历史渊源和文化价值。你可以试着问我更具体的问题，比如某项非遗的历史、技艺特点，或者在哪里可以亲身体验。';
+    }
+
+    // Auto-resize textarea
+    const chatInput = document.getElementById('chatInput');
+    chatInput.addEventListener('input', function() {
+      this.style.height = 'auto';
+      this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+    });
+
+    // i18n
+    const i18n = {
+      zh: {
+        'nav.explore': '探索非遗', 'nav.featured': '精选视频', 'nav.latest': '最新发布', 'nav.ai': 'AI 问答',
+        'welcome.title': 'AI 非遗问答助手',
+        'welcome.desc': '向我提问关于岭南非遗文化的任何问题——历史渊源、技艺特点、体验方式，我都可以为你解答。',
+        'sug.label1': '历史', 'sug.q1': '粤剧是什么时候被列入非遗名录的？',
+        'sug.label2': '技艺', 'sug.q2': '广绣和苏绣有什么区别？',
+        'sug.label3': '体验', 'sug.q3': '在广州哪里可以体验醒狮课程？',
+        'sug.label4': '故事', 'sug.q4': '岭南醒狮的起源有什么传说？',
+        'input.placeholder': '输入你的问题…',
+        'input.hint': 'AI 助手基于岭南非遗文化知识库回答，内容仅供参考'
+      },
+      en: {
+        'nav.explore': 'Explore', 'nav.featured': 'Featured', 'nav.latest': 'Latest', 'nav.ai': 'AI Assistant',
+        'welcome.title': 'AI Heritage Assistant',
+        'welcome.desc': 'Ask me anything about Lingnan\'s intangible cultural heritage — history, techniques, experiences, I can help.',
+        'sug.label1': 'History', 'sug.q1': 'When was Cantonese Opera listed as intangible heritage?',
+        'sug.label2': 'Technique', 'sug.q2': 'What\'s the difference between Cantonese and Su embroidery?',
+        'sug.label3': 'Experience', 'sug.q3': 'Where can I try a lion dance class in Guangzhou?',
+        'sug.label4': 'Stories', 'sug.q4': 'What legends surround the origin of the Lingnan lion dance?',
+        'input.placeholder': 'Type your question…',
+        'input.hint': 'AI assistant answers based on Lingnan heritage knowledge base, for reference only'
+      }
+    };
+    let currentLang = 'zh';
+    function toggleLang() {
+      currentLang = currentLang === 'zh' ? 'en' : 'zh';
+      applyLang();
+    }
+    function applyLang() {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[currentLang][key]) el.textContent = i18n[currentLang][key];
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (i18n[currentLang][key]) el.placeholder = i18n[currentLang][key];
+      });
+      document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : 'en';
+    }
+  </script>
+
+</body>
+</html>

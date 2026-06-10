@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>管理后台 — 岭南遗韵</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700;900&family=Noto+Sans+SC:wght@300;400;500;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1A1A2E;
+      --night: #16213E;
+      --gold: #C9A96E;
+      --paper: #E8D5B7;
+      --vermilion: #B8432F;
+      --rice: #F5F0E8;
+      --gold-dim: rgba(201, 169, 110, 0.15);
+      --surface: #1E1E36;
+      --surface-hover: #252545;
+      --border: rgba(255,255,255,0.06);
+      --font-display: 'Noto Serif SC', serif;
+      --font-body: 'Noto Sans SC', 'Inter', sans-serif;
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: var(--font-body);
+      background: var(--ink);
+      color: var(--rice);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      display: flex; min-height: 100vh;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+    img { display: block; max-width: 100%; }
+
+    /* ===== Login Page ===== */
+    .login-page {
+      display: flex; align-items: center; justify-content: center;
+      width: 100%; min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 30% 40%, rgba(201, 169, 110, 0.05) 0%, transparent 50%),
+        var(--ink);
+    }
+
+    .login-card {
+      width: 90%; max-width: 380px;
+      padding: var(--space-xl);
+      background: var(--surface);
+      border: 1px solid rgba(201, 169, 110, 0.15);
+      border-radius: var(--radius-lg);
+    }
+
+    .login-card__brand {
+      font-family: var(--font-display);
+      font-size: 1.25rem; font-weight: 900;
+      color: var(--gold); letter-spacing: 0.1em;
+      text-align: center; margin-bottom: var(--space-xs);
+    }
+
+    .login-card__subtitle {
+      text-align: center; font-size: 0.75rem;
+      color: var(--paper); opacity: 0.4;
+      margin-bottom: var(--space-xl);
+      letter-spacing: 0.1em;
+    }
+
+    .form-group { margin-bottom: var(--space-lg); }
+
+    .form-label {
+      display: block; font-size: 0.75rem; font-weight: 500;
+      color: var(--paper); opacity: 0.6; margin-bottom: var(--space-xs);
+      letter-spacing: 0.05em;
+    }
+
+    .form-input {
+      width: 100%; padding: 10px 14px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius-sm);
+      color: var(--rice); font-family: var(--font-body); font-size: 0.875rem;
+      transition: border-color 0.2s ease;
+    }
+
+    .form-input::placeholder { color: var(--paper); opacity: 0.25; }
+    .form-input:focus { outline: none; border-color: var(--gold); }
+
+    .login-btn {
+      width: 100%; padding: 12px;
+      background: var(--gold); color: var(--ink);
+      font-weight: 700; font-size: 0.875rem;
+      letter-spacing: 0.05em; border-radius: var(--radius-sm);
+      transition: box-shadow 0.2s ease;
+    }
+
+    .login-btn:hover { box-shadow: 0 4px 20px rgba(201, 169, 110, 0.3); }
+
+    /* ===== Admin Layout ===== */
+    .admin-layout { display: none; width: 100%; min-height: 100vh; }
+    .admin-layout--active { display: flex; }
+    .login-page--hidden { display: none; }
+
+    /* ===== Sidebar ===== */
+    .sidebar {
+      width: 240px; flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      padding: var(--space-lg) 0;
+    }
+
+    .sidebar__brand {
+      padding: 0 var(--space-lg);
+      font-family: var(--font-display);
+      font-size: 1.1rem; font-weight: 900;
+      color: var(--gold); letter-spacing: 0.08em;
+      margin-bottom: var(--space-xs);
+    }
+
+    .sidebar__role {
+      padding: 0 var(--space-lg);
+      font-size: 0.65rem; color: var(--paper); opacity: 0.35;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      margin-bottom: var(--space-xl);
+    }
+
+    .sidebar__nav { list-style: none; flex: 1; }
+
+    .sidebar__item {
+      display: flex; align-items: center; gap: var(--space-sm);
+      padding: 10px var(--space-lg);
+      font-size: 0.8rem; color: var(--paper); opacity: 0.55;
+      transition: opacity 0.2s ease, color 0.2s ease, background 0.2s ease;
+      cursor: pointer;
+    }
+
+    .sidebar__item:hover { opacity: 0.9; background: rgba(255,255,255,0.03); }
+
+    .sidebar__item--active {
+      opacity: 1; color: var(--gold);
+      background: var(--gold-dim);
+      border-right: 2px solid var(--gold);
+    }
+
+    .sidebar__item svg { width: 16px; height: 16px; opacity: 0.7; }
+    .sidebar__item--active svg { opacity: 1; }
+
+    .sidebar__logout {
+      margin-top: auto;
+      padding: var(--space-lg);
+      border-top: 1px solid var(--border);
+    }
+
+    .sidebar__logout-btn {
+      display: flex; align-items: center; gap: var(--space-sm);
+      font-size: 0.8rem; color: var(--paper); opacity: 0.4;
+      transition: opacity 0.2s ease, color 0.2s ease;
+    }
+
+    .sidebar__logout-btn:hover { opacity: 0.8; color: var(--vermilion); }
+    .sidebar__logout-btn svg { width: 16px; height: 16px; }
+
+    /* ===== Main Content ===== */
+    .main {
+      flex: 1; display: flex; flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .main__header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: var(--space-lg) var(--space-xl);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .main__title {
+      font-family: var(--font-display);
+      font-size: 1.25rem; font-weight: 700;
+      color: var(--rice);
+    }
+
+    .main__actions { display: flex; gap: var(--space-sm); }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 18px; border-radius: var(--radius-sm);
+      font-size: 0.8rem; font-weight: 500;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn--primary {
+      background: var(--gold); color: var(--ink); font-weight: 700;
+    }
+
+    .btn--primary:hover { box-shadow: 0 4px 16px rgba(201, 169, 110, 0.3); }
+
+    .btn--outline {
+      background: transparent; color: var(--paper); opacity: 0.7;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .btn--outline:hover { opacity: 1; border-color: rgba(255,255,255,0.2); }
+
+    .btn svg { width: 14px; height: 14px; }
+
+    /* ===== Stats ===== */
+    .stats {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: var(--space-lg); padding: var(--space-xl);
+    }
+
+    .stat-card {
+      padding: var(--space-lg);
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .stat-card__label {
+      font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--paper); opacity: 0.4; margin-bottom: var(--space-xs);
+    }
+
+    .stat-card__value {
+      font-size: 1.75rem; font-weight: 700; color: var(--rice);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-card__change {
+      font-size: 0.7rem; color: var(--gold); margin-top: var(--space-xs);
+    }
+
+    /* ===== Video Table ===== */
+    .table-section {
+      padding: 0 var(--space-xl) var(--space-xl);
+    }
+
+    .table-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: var(--space-lg);
+    }
+
+    .table-header__title {
+      font-size: 0.95rem; font-weight: 600; color: var(--rice);
+    }
+
+    .table-search {
+      padding: 8px 14px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: var(--radius-sm);
+      color: var(--rice); font-family: var(--font-body); font-size: 0.8rem;
+      width: 240px;
+    }
+
+    .table-search::placeholder { color: var(--paper); opacity: 0.25; }
+    .table-search:focus { outline: none; border-color: var(--gold); }
+
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%; border-collapse: collapse;
+    }
+
+    th {
+      text-align: left; padding: 12px 16px;
+      font-size: 0.7rem; font-weight: 500;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--paper); opacity: 0.4;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 12px 16px;
+      font-size: 0.8rem; color: var(--paper); opacity: 0.75;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    tr:hover td { background: rgba(255,255,255,0.02); }
+
+    .table-video {
+      display: flex; align-items: center; gap: var(--space-md);
+    }
+
+    .table-video__thumb {
+      width: 80px; height: 45px;
+      border-radius: var(--radius-sm);
+      overflow: hidden; background: var(--night);
+      flex-shrink: 0;
+    }
+
+    .table-video__thumb img {
+      width: 100%; height: 100%; object-fit: cover;
+    }
+
+    .table-video__name {
+      font-weight: 500; color: var(--rice); opacity: 1;
+    }
+
+    .table-video__category {
+      font-size: 0.65rem; color: var(--vermilion);
+      letter-spacing: 0.1em; text-transform: uppercase;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 100px;
+      font-size: 0.65rem;
+      letter-spacing: 0.05em;
+    }
+
+    .badge--published {
+      background: rgba(72, 187, 120, 0.12);
+      color: #48BB78;
+    }
+
+    .badge--draft {
+      background: rgba(201, 169, 110, 0.12);
+      color: var(--gold);
+    }
+
+    .table-actions {
+      display: flex; gap: var(--space-sm);
+    }
+
+    .table-action-btn {
+      width: 30px; height: 30px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: var(--radius-sm);
+      background: rgba(255,255,255,0.04);
+      transition: background 0.2s ease;
+    }
+
+    .table-action-btn:hover { background: rgba(255,255,255,0.08); }
+    .table-action-btn svg { width: 14px; height: 14px; opacity: 0.5; }
+    .table-action-btn--delete:hover svg { opacity: 1; color: var(--vermilion); }
+
+    /* ===== Upload Modal ===== */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 200;
+      background: rgba(0,0,0,0.7);
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay--active { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid rgba(201, 169, 110, 0.15);
+      border-radius: var(--radius-lg);
+      padding: var(--space-xl);
+      width: 90%; max-width: 560px;
+    }
+
+    .modal__title {
+      font-family: var(--font-display);
+      font-size: 1.1rem; font-weight: 700;
+      color: var(--rice); margin-bottom: var(--space-xl);
+    }
+
+    .modal__close {
+      font-size: 0.8rem; color: var(--paper); opacity: 0.4;
+      transition: opacity 0.2s ease;
+    }
+    .modal__close:hover { opacity: 0.8; }
+
+    .upload-zone {
+      border: 2px dashed rgba(201, 169, 110, 0.25);
+      border-radius: var(--radius-md);
+      padding: var(--space-xl);
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .upload-zone:hover {
+      border-color: var(--gold);
+      background: var(--gold-dim);
+    }
+
+    .upload-zone__icon {
+      width: 40px; height: 40px; margin: 0 auto var(--space-md);
+      color: var(--gold); opacity: 0.6;
+    }
+
+    .upload-zone__text {
+      font-size: 0.85rem; color: var(--paper); opacity: 0.5;
+    }
+
+    .upload-zone__hint {
+      font-size: 0.7rem; color: var(--paper); opacity: 0.3;
+      margin-top: var(--space-xs);
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 1024px) {
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .stats { grid-template-columns: 1fr; }
+      .table-search { width: 160px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+
+    :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  </style>
+</head>
+<body>
+
+  <!-- Login Page (hidden entry - no visible link on main site) -->
+  <div class="login-page" id="loginPage">
+    <div class="login-card">
+      <p class="login-card__brand">岭南遗韵</p>
+      <p class="login-card__subtitle">管理后台</p>
+      <div class="form-group">
+        <label class="form-label" for="username">用户名</label>
+        <input class="form-input" id="username" type="text" placeholder="请输入用户名">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="password">密码</label>
+        <input class="form-input" id="password" type="password" placeholder="请输入密码">
+      </div>
+      <button class="login-btn" onclick="doLogin()">登录</button>
+    </div>
+  </div>
+
+  <!-- Admin Dashboard (shown after login) -->
+  <div class="admin-layout" id="adminLayout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <p class="sidebar__brand">岭南遗韵</p>
+      <p class="sidebar__role">管理员后台</p>
+      <ul class="sidebar__nav">
+        <li class="sidebar__item sidebar__item--active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          仪表盘
+        </li>
+        <li class="sidebar__item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+          视频管理
+        </li>
+        <li class="sidebar__item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+          评论管理
+        </li>
+        <li class="sidebar__item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+          设置
+        </li>
+      </ul>
+      <div class="sidebar__logout">
+        <button class="sidebar__logout-btn" onclick="doLogout()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          退出登录
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main">
+      <div class="main__header">
+        <h1 class="main__title">视频管理</h1>
+        <div class="main__actions">
+          <button class="btn btn--outline">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            筛选
+          </button>
+          <button class="btn btn--primary" onclick="openUploadModal()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            上传视频
+          </button>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats">
+        <div class="stat-card">
+          <p class="stat-card__label">总视频数</p>
+          <p class="stat-card__value">40</p>
+          <p class="stat-card__change">+3 本月</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-card__label">总播放量</p>
+          <p class="stat-card__value">12.8k</p>
+          <p class="stat-card__change">+1.2k 本月</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-card__label">总点赞数</p>
+          <p class="stat-card__value">3.4k</p>
+          <p class="stat-card__change">+280 本月</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-card__label">评论数</p>
+          <p class="stat-card__value">568</p>
+          <p class="stat-card__change">+45 本月</p>
+        </div>
+      </div>
+
+      <!-- Video Table -->
+      <div class="table-section">
+        <div class="table-header">
+          <h2 class="table-header__title">全部视频</h2>
+          <input class="table-search" type="text" placeholder="搜索视频标题…">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>视频</th>
+                <th>分类</th>
+                <th>播放</th>
+                <th>点赞</th>
+                <th>状态</th>
+                <th>上传日期</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <div class="table-video">
+                    <div class="table-video__thumb">
+                      <img src="https://images.unsplash.com/photo-1548013146-72479768bada?w=200&q=60" alt="">
+                    </div>
+                    <div>
+                      <p class="table-video__name">花旦的水袖：一挥一收间的百年传承</p>
+                      <p class="table-video__category">粤剧</p>
+                    </div>
+                  </div>
+                </td>
+                <td>粤剧</td>
+                <td>2,341</td>
+                <td>186</td>
+                <td><span class="badge badge--published">已发布</span></td>
+                <td>2024-03-15</td>
+                <td>
+                  <div class="table-actions">
+                    <button class="table-action-btn" aria-label="编辑">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                    </button>
+                    <button class="table-action-btn table-action-btn--delete" aria-label="删除">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="table-video">
+                    <div class="table-video__thumb">
+                      <img src="https://images.unsplash.com/photo-1551385298-5eb184a8e853?w=200&q=60" alt="">
+                    </div>
+                    <div>
+                      <p class="table-video__name">醒狮腾跃：佛山狮头的扎作与舞动</p>
+                      <p class="table-video__category">醒狮</p>
+                    </div>
+                  </div>
+                </td>
+                <td>醒狮</td>
+                <td>1,823</td>
+                <td>142</td>
+                <td><span class="badge badge--published">已发布</span></td>
+                <td>2024-03-10</td>
+                <td>
+                  <div class="table-actions">
+                    <button class="table-action-btn" aria-label="编辑">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                    </button>
+                    <button class="table-action-btn table-action-btn--delete" aria-label="删除">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="table-video">
+                    <div class="table-video__thumb">
+                      <img src="https://images.unsplash.com/photo-1577720643272-265f09367456?w=200&q=60" alt="">
+                    </div>
+                    <div>
+                      <p class="table-video__name">针线之间：广绣传人的日常与坚守</p>
+                      <p class="table-video__category">广绣</p>
+                    </div>
+                  </div>
+                </td>
+                <td>广绣</td>
+                <td>1,547</td>
+                <td>98</td>
+                <td><span class="badge badge--published">已发布</span></td>
+                <td>2024-03-05</td>
+                <td>
+                  <div class="table-actions">
+                    <button class="table-action-btn" aria-label="编辑">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                    </button>
+                    <button class="table-action-btn table-action-btn--delete" aria-label="删除">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="table-video">
+                    <div class="table-video__thumb">
+                      <img src="https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?w=200&q=60" alt="">
+                    </div>
+                    <div>
+                      <p class="table-video__name">石湾陶塑：泥土中的岭南神韵</p>
+                      <p class="table-video__category">陶瓷</p>
+                    </div>
+                  </div>
+                </td>
+                <td>陶瓷</td>
+                <td>890</td>
+                <td>67</td>
+                <td><span class="badge badge--draft">草稿</span></td>
+                <td>2024-02-28</td>
+                <td>
+                  <div class="table-actions">
+                    <button class="table-action-btn" aria-label="编辑">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                    </button>
+                    <button class="table-action-btn table-action-btn--delete" aria-label="删除">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="table-video">
+                    <div class="table-video__thumb">
+                      <img src="https://images.unsplash.com/photo-1604076913837-52ab5f20cf2d?w=200&q=60" alt="">
+                    </div>
+                    <div>
+                      <p class="table-video__name">佛山剪纸：一把剪刀剪出万象</p>
+                      <p class="table-video__category">剪纸</p>
+                    </div>
+                  </div>
+                </td>
+                <td>剪纸</td>
+                <td>650</td>
+                <td>45</td>
+                <td><span class="badge badge--published">已发布</span></td>
+                <td>2024-02-20</td>
+                <td>
+                  <div class="table-actions">
+                    <button class="table-action-btn" aria-label="编辑">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                    </button>
+                    <button class="table-action-btn table-action-btn--delete" aria-label="删除">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upload Modal -->
+  <div class="modal-overlay" id="uploadModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-lg)">
+        <h3 class="modal__title">上传视频</h3>
+        <button class="modal__close" onclick="closeUploadModal()">关闭</button>
+      </div>
+      <div class="upload-zone">
+        <div class="upload-zone__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </div>
+        <p class="upload-zone__text">拖拽视频文件到此处，或点击选择文件</p>
+        <p class="upload-zone__hint">支持 MP4, MOV · 最大 500MB</p>
+      </div>
+      <div class="form-group" style="margin-top:var(--space-lg)">
+        <label class="form-label">视频标题</label>
+        <input class="form-input" type="text" placeholder="输入视频标题">
+      </div>
+      <div class="form-group">
+        <label class="form-label">分类</label>
+        <select class="form-input" style="appearance:auto">
+          <option>粤剧</option>
+          <option>醒狮</option>
+          <option>广绣</option>
+          <option>陶瓷</option>
+          <option>剪纸</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">视频描述</label>
+        <textarea class="form-input" rows="3" placeholder="输入视频描述…" style="resize:vertical"></textarea>
+      </div>
+      <div style="display:flex;gap:var(--space-sm);justify-content:flex-end;margin-top:var(--space-lg)">
+        <button class="btn btn--outline" onclick="closeUploadModal()">取消</button>
+        <button class="btn btn--primary">上传并发布</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Login simulation
+    function doLogin() {
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      if (!username || !password) {
+        alert('请输入用户名和密码');
+        return;
+      }
+      // In real app, this would POST to server for auth
+      document.getElementById('loginPage').classList.add('login-page--hidden');
+      document.getElementById('adminLayout').classList.add('admin-layout--active');
+    }
+
+    function doLogout() {
+      document.getElementById('adminLayout').classList.remove('admin-layout--active');
+      document.getElementById('loginPage').classList.remove('login-page--hidden');
+      document.getElementById('username').value = '';
+      document.getElementById('password').value = '';
+    }
+
+    // Upload modal
+    function openUploadModal() {
+      document.getElementById('uploadModal').classList.add('modal-overlay--active');
+    }
+    function closeUploadModal() {
+      document.getElementById('uploadModal').classList.remove('modal-overlay--active');
+    }
+  </script>
+
+</body>
+</html>

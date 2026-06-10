@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>花旦的水袖 — 岭南遗韵</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700;900&family=Noto+Sans+SC:wght@300;400;500;700&family=Playfair+Display:wght@700;900&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1A1A2E;
+      --night: #16213E;
+      --gold: #C9A96E;
+      --paper: #E8D5B7;
+      --vermilion: #B8432F;
+      --rice: #F5F0E8;
+      --gold-dim: rgba(201, 169, 110, 0.15);
+      --gold-glow: rgba(201, 169, 110, 0.4);
+      --font-display: 'Noto Serif SC', 'Playfair Display', serif;
+      --font-body: 'Noto Sans SC', 'Inter', sans-serif;
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 2rem;
+      --space-xl: 4rem;
+      --space-2xl: 6rem;
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 16px;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-body);
+      background: var(--ink);
+      color: var(--rice);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+    img, video { display: block; max-width: 100%; }
+
+    .container { width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 var(--space-lg); }
+
+    .gold-line {
+      width: 100%; height: 1px; border: none; opacity: 0.6;
+      background: linear-gradient(90deg, transparent 0%, var(--gold) 15%, var(--gold) 85%, transparent 100%);
+    }
+
+    /* ===== Navigation ===== */
+    .nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: var(--space-md) 0;
+      background: rgba(26,26,46,0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(201, 169, 110, 0.1);
+    }
+    .nav__inner { display: flex; align-items: center; justify-content: space-between; }
+    .nav__brand {
+      font-family: var(--font-display); font-size: 1.5rem; font-weight: 900;
+      color: var(--gold); letter-spacing: 0.1em;
+    }
+    .nav__brand span {
+      font-weight: 400; color: var(--rice); font-size: 0.875rem;
+      margin-left: var(--space-sm); letter-spacing: 0.05em; vertical-align: middle;
+    }
+    .nav__links { display: flex; align-items: center; gap: var(--space-lg); list-style: none; }
+    .nav__link {
+      font-size: 0.875rem; font-weight: 400; letter-spacing: 0.05em;
+      color: var(--paper); opacity: 0.7; transition: opacity 0.2s ease, color 0.2s ease;
+      position: relative;
+    }
+    .nav__link:hover, .nav__link:focus-visible { opacity: 1; color: var(--gold); }
+    .nav__link::after {
+      content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 1px;
+      background: var(--gold); transition: width 0.3s ease;
+    }
+    .nav__link:hover::after { width: 100%; }
+    .nav__lang-toggle {
+      font-size: 0.75rem; padding: 4px 12px; border: 1px solid var(--gold);
+      border-radius: 100px; color: var(--gold); letter-spacing: 0.1em;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .nav__lang-toggle:hover { background: var(--gold); color: var(--ink); }
+
+    /* ===== Video Player ===== */
+    .player-section {
+      padding-top: 80px;
+      background: #0D0D1A;
+    }
+
+    .player {
+      position: relative;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+    }
+
+    .player__video {
+      width: 100%; height: 100%; object-fit: cover;
+    }
+
+    .player__overlay {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(0,0,0,0.3);
+      transition: opacity 0.3s ease;
+    }
+
+    .player__overlay:hover { background: rgba(0,0,0,0.15); }
+
+    .player__big-play {
+      width: 80px; height: 80px; border-radius: 50%;
+      background: rgba(201, 169, 110, 0.9);
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 0.2s ease;
+    }
+
+    .player__big-play:hover { transform: scale(1.08); }
+
+    .player__big-play svg { width: 28px; height: 28px; margin-left: 4px; }
+
+    .player__controls {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      padding: var(--space-md) var(--space-lg);
+      background: linear-gradient(transparent, rgba(0,0,0,0.8));
+      display: flex; align-items: center; gap: var(--space-md);
+    }
+
+    .player__progress {
+      position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: rgba(255,255,255,0.2); cursor: pointer;
+    }
+
+    .player__progress-fill {
+      height: 100%; width: 35%; background: var(--gold);
+      border-radius: 2px;
+    }
+
+    .player__btn {
+      width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
+      opacity: 0.8; transition: opacity 0.2s ease;
+    }
+
+    .player__btn:hover { opacity: 1; }
+
+    .player__btn svg { width: 18px; height: 18px; }
+
+    .player__time {
+      font-size: 0.75rem; color: var(--rice); opacity: 0.7;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ===== Video Info ===== */
+    .video-info {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: var(--space-xl) var(--space-lg) var(--space-lg);
+    }
+
+    .video-info__header {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      gap: var(--space-lg);
+      margin-bottom: var(--space-lg);
+    }
+
+    .video-info__title {
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      font-weight: 700;
+      color: var(--rice);
+      line-height: 1.3;
+    }
+
+    .video-info__tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--vermilion);
+      margin-bottom: var(--space-sm);
+    }
+
+    .video-info__actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-shrink: 0;
+    }
+
+    .action-btn {
+      display: flex; align-items: center; gap: 6px;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--paper);
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .action-btn:hover {
+      background: rgba(255,255,255,0.1);
+      border-color: rgba(255,255,255,0.15);
+    }
+
+    .action-btn--liked {
+      background: rgba(184, 67, 47, 0.15);
+      border-color: var(--vermilion);
+      color: var(--vermilion);
+    }
+
+    .action-btn svg { width: 16px; height: 16px; }
+
+    .action-btn--share:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .action-btn--download:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .video-info__meta {
+      display: flex; align-items: center; gap: var(--space-lg);
+      font-size: 0.8rem; color: var(--paper); opacity: 0.5;
+      padding-bottom: var(--space-lg);
+      border-bottom: 1px solid rgba(201, 169, 110, 0.1);
+    }
+
+    .video-info__desc {
+      margin-top: var(--space-lg);
+      font-size: 0.9rem;
+      line-height: 1.9;
+      color: var(--paper);
+      opacity: 0.7;
+      max-width: 680px;
+    }
+
+    /* ===== Comments ===== */
+    .comments {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: var(--space-xl) var(--space-lg);
+    }
+
+    .comments__header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: var(--space-lg);
+    }
+
+    .comments__title {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--rice);
+    }
+
+    .comments__count {
+      font-size: 0.8rem;
+      color: var(--gold);
+      opacity: 0.8;
+    }
+
+    .comment-form {
+      display: flex; gap: var(--space-md);
+      margin-bottom: var(--space-xl);
+    }
+
+    .comment-form__avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--gold-dim); border: 1px solid rgba(201, 169, 110, 0.2);
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; color: var(--gold);
+    }
+
+    .comment-form__input-wrap {
+      flex: 1;
+    }
+
+    .comment-form__input {
+      width: 100%;
+      padding: 12px 16px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius-md);
+      color: var(--rice);
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      resize: vertical;
+      min-height: 48px;
+      transition: border-color 0.2s ease;
+    }
+
+    .comment-form__input::placeholder {
+      color: var(--paper); opacity: 0.3;
+    }
+
+    .comment-form__input:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    .comment-form__submit {
+      align-self: flex-end;
+      padding: 10px 24px;
+      background: var(--gold);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.8rem;
+      letter-spacing: 0.05em;
+      border-radius: var(--radius-sm);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .comment-form__submit:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 16px rgba(201, 169, 110, 0.3);
+    }
+
+    .comment-list {
+      display: flex; flex-direction: column; gap: var(--space-lg);
+    }
+
+    .comment {
+      display: flex; gap: var(--space-md);
+      padding-bottom: var(--space-lg);
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+
+    .comment__avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--night); border: 1px solid rgba(201, 169, 110, 0.15);
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem; color: var(--gold);
+    }
+
+    .comment__body { flex: 1; }
+
+    .comment__author {
+      font-size: 0.85rem; font-weight: 500; color: var(--rice);
+      margin-bottom: 2px;
+    }
+
+    .comment__time {
+      font-size: 0.7rem; color: var(--paper); opacity: 0.4;
+      margin-left: var(--space-sm);
+    }
+
+    .comment__text {
+      font-size: 0.85rem; color: var(--paper); opacity: 0.7;
+      line-height: 1.7;
+    }
+
+    .comment__actions {
+      display: flex; gap: var(--space-md); margin-top: var(--space-sm);
+    }
+
+    .comment__action {
+      font-size: 0.7rem; color: var(--paper); opacity: 0.4;
+      display: flex; align-items: center; gap: 4px;
+      transition: opacity 0.2s ease, color 0.2s ease;
+    }
+
+    .comment__action:hover { opacity: 0.8; color: var(--gold); }
+
+    .comment__action svg { width: 12px; height: 12px; }
+
+    /* ===== Related Videos ===== */
+    .related {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: var(--space-xl) var(--space-lg) var(--space-2xl);
+    }
+
+    .related__title {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--rice);
+      margin-bottom: var(--space-lg);
+    }
+
+    .related__grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-lg);
+    }
+
+    .video-card {
+      border-radius: var(--radius-md); overflow: hidden;
+      background: var(--night); border: 1px solid rgba(201, 169, 110, 0.08);
+      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .video-card:hover {
+      transform: translateY(-4px); border-color: rgba(201, 169, 110, 0.3);
+      box-shadow: 0 16px 48px rgba(0,0,0,0.3);
+    }
+    .video-card__thumb {
+      position: relative; aspect-ratio: 16 / 9; background: var(--ink); overflow: hidden;
+    }
+    .video-card__thumb img {
+      width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease;
+    }
+    .video-card:hover .video-card__thumb img { transform: scale(1.05); }
+    .video-card__duration {
+      position: absolute; bottom: var(--space-sm); right: var(--space-sm);
+      background: rgba(0,0,0,0.75); color: var(--rice); font-size: 0.7rem;
+      padding: 2px 8px; border-radius: var(--radius-sm); letter-spacing: 0.05em;
+    }
+    .video-card__play {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%) scale(0.8);
+      width: 48px; height: 48px; border-radius: 50%;
+      background: rgba(201, 169, 110, 0.85);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .video-card:hover .video-card__play {
+      opacity: 1; transform: translate(-50%, -50%) scale(1);
+    }
+    .video-card__play svg { width: 18px; height: 18px; margin-left: 2px; }
+    .video-card__body { padding: var(--space-sm) var(--space-md); }
+    .video-card__tag {
+      font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--vermilion); margin-bottom: 2px;
+    }
+    .video-card__title {
+      font-family: var(--font-display); font-size: 0.85rem; font-weight: 700;
+      color: var(--rice); line-height: 1.4;
+    }
+
+    /* ===== Share Modal ===== */
+    .modal-overlay {
+      display: none;
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(0,0,0,0.7);
+      align-items: center; justify-content: center;
+    }
+
+    .modal-overlay--active { display: flex; }
+
+    .modal {
+      background: var(--night);
+      border: 1px solid rgba(201, 169, 110, 0.2);
+      border-radius: var(--radius-lg);
+      padding: var(--space-xl);
+      width: 90%;
+      max-width: 440px;
+    }
+
+    .modal__title {
+      font-family: var(--font-display);
+      font-size: 1.25rem; font-weight: 700; color: var(--rice);
+      margin-bottom: var(--space-lg);
+    }
+
+    .modal__link-row {
+      display: flex; gap: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+
+    .modal__link-input {
+      flex: 1; padding: 10px 14px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius-sm);
+      color: var(--rice); font-family: var(--font-body); font-size: 0.8rem;
+    }
+
+    .modal__link-input:focus { outline: none; border-color: var(--gold); }
+
+    .modal__copy-btn {
+      padding: 10px 20px; background: var(--gold); color: var(--ink);
+      font-weight: 700; font-size: 0.8rem; border-radius: var(--radius-sm);
+      letter-spacing: 0.05em;
+    }
+
+    .modal__close {
+      font-size: 0.8rem; color: var(--paper); opacity: 0.5;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal__close:hover { opacity: 1; }
+
+    /* ===== Footer ===== */
+    .footer {
+      padding: var(--space-xl) 0;
+      border-top: 1px solid rgba(201, 169, 110, 0.1);
+    }
+    .footer__inner { display: flex; align-items: center; justify-content: space-between; }
+    .footer__brand {
+      font-family: var(--font-display); font-size: 1rem;
+      color: var(--gold); letter-spacing: 0.1em;
+    }
+    .footer__copy { font-size: 0.75rem; color: var(--paper); opacity: 0.4; }
+    .footer__links { display: flex; gap: var(--space-lg); list-style: none; }
+    .footer__link {
+      font-size: 0.75rem; color: var(--paper); opacity: 0.5;
+      transition: opacity 0.2s ease;
+    }
+    .footer__link:hover { opacity: 1; color: var(--gold); }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 768px) {
+      .nav__links { display: none; }
+      .video-info__header { flex-direction: column; }
+      .video-info__actions { align-self: flex-start; }
+      .related__grid { grid-template-columns: 1fr; }
+      .comment-form { flex-direction: column; }
+      .footer__inner { flex-direction: column; gap: var(--space-md); text-align: center; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+
+    :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="nav">
+    <div class="container nav__inner">
+      <a href="index.html" class="nav__brand">岭南遗韵<span>Lingnan Heritage</span></a>
+      <ul class="nav__links">
+        <li><a href="index.html" class="nav__link" data-i18n="nav.explore">探索非遗</a></li>
+        <li><a href="index.html#featured" class="nav__link" data-i18n="nav.featured">精选视频</a></li>
+        <li><a href="index.html#latest" class="nav__link" data-i18n="nav.latest">最新发布</a></li>
+        <li><a href="ai-assistant.html" class="nav__link" data-i18n="nav.ai">AI 问答</a></li>
+        <li><button class="nav__lang-toggle" onclick="toggleLang()">EN / 中</button></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Video Player -->
+  <section class="player-section">
+    <div class="container">
+      <div class="player">
+        <img class="player__video" src="https://images.unsplash.com/photo-1548013146-72479768bada?w=1200&q=80" alt="视频播放中">
+        <div class="player__overlay" id="playerOverlay">
+          <button class="player__big-play" aria-label="播放视频">
+            <svg viewBox="0 0 24 24" fill="#1A1A2E"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+        </div>
+        <div class="player__controls">
+          <div class="player__progress">
+            <div class="player__progress-fill"></div>
+          </div>
+          <button class="player__btn" aria-label="播放">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+          <span class="player__time">4:21 / 12:34</span>
+          <div style="flex:1"></div>
+          <button class="player__btn" aria-label="音量">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07"/></svg>
+          </button>
+          <button class="player__btn" aria-label="全屏">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Video Info -->
+  <section class="video-info">
+    <div class="video-info__header">
+      <div>
+        <p class="video-info__tag" data-i18n="info.tag">粤剧</p>
+        <h1 class="video-info__title" data-i18n="info.title">花旦的水袖：一挥一收间的百年传承</h1>
+      </div>
+      <div class="video-info__actions">
+        <button class="action-btn" id="likeBtn" onclick="toggleLike()">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 14s-5.5-3.5-5.5-7.5C2.5 4 4 2.5 5.75 2.5 6.88 2.5 7.88 3.13 8 4c.13-.87 1.13-1.5 2.25-1.5C12 2.5 13.5 4 13.5 6.5 13.5 10.5 8 14 8 14z"/></svg>
+          <span id="likeCount">186</span>
+        </button>
+        <button class="action-btn action-btn--share" onclick="openShareModal()">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M12.5 10a2.5 2.5 0 00-2 1l-4.5-2.5a2.5 2.5 0 000-1L10.5 5a2.5 2.5 0 10-.75-1.35L5.5 6.15a2.5 2.5 0 100 3.7l4.25 2.5A2.5 2.5 0 1012.5 10z"/></svg>
+          <span data-i18n="info.share">分享</span>
+        </button>
+        <button class="action-btn action-btn--download">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1v9M4 7l4 4 4-4M2 13h12"/></svg>
+          <span data-i18n="info.download">下载</span>
+        </button>
+      </div>
+    </div>
+    <div class="video-info__meta">
+      <span>2,341 次观看</span>
+      <span>2024年3月15日</span>
+      <span data-i18n="info.author">拍摄：岭南非遗记录小组</span>
+    </div>
+    <p class="video-info__desc" data-i18n="info.desc">
+      粤剧花旦的水袖，不仅仅是舞台上的装饰，更是数百年表演艺术的结晶。每一个挥袖、收袖的动作，都蕴含着角色的情感与故事。本片跟随广州粤剧院的青年花旦陈晓琳，记录她从清晨练功到登台演出的日常，展现水袖背后不为人知的坚持与传承。
+    </p>
+  </section>
+
+  <hr class="gold-line">
+
+  <!-- Comments -->
+  <section class="comments">
+    <div class="comments__header">
+      <h2 class="comments__title" data-i18n="comments.title">评论</h2>
+      <span class="comments__count">3 条</span>
+    </div>
+
+    <form class="comment-form" onsubmit="return submitComment(event)">
+      <div class="comment-form__avatar">你</div>
+      <div class="comment-form__input-wrap">
+        <textarea class="comment-form__input" placeholder="写下你的想法…" data-i18n-placeholder="comments.placeholder" rows="2"></textarea>
+      </div>
+      <button class="comment-form__submit" type="submit" data-i18n="comments.submit">发布</button>
+    </form>
+
+    <div class="comment-list">
+      <div class="comment">
+        <div class="comment__avatar">李</div>
+        <div class="comment__body">
+          <p class="comment__author">李明 <span class="comment__time">2 天前</span></p>
+          <p class="comment__text" data-i18n="comments.c1">第一次这么近距离看到水袖的细节，原来每一个动作都有名字和讲究。粤剧太美了。</p>
+          <div class="comment__actions">
+            <button class="comment__action">
+              <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 14s-5.5-3.5-5.5-7.5C2.5 4 4 2.5 5.75 2.5 6.88 2.5 7.88 3.13 8 4c.13-.87 1.13-1.5 2.25-1.5C12 2.5 13.5 4 13.5 6.5 13.5 10.5 8 14 8 14z"/></svg>
+              12
+            </button>
+            <button class="comment__action" data-i18n="comments.reply">回复</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="comment">
+        <div class="comment__avatar">张</div>
+        <div class="comment__body">
+          <p class="comment__author">张小琳 <span class="comment__time">5 天前</span></p>
+          <p class="comment__text" data-i18n="comments.c2">看到陈老师每天练功四五个小时，真的很感动。传统艺术的传承需要这样的坚持。</p>
+          <div class="comment__actions">
+            <button class="comment__action">
+              <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 14s-5.5-3.5-5.5-7.5C2.5 4 4 2.5 5.75 2.5 6.88 2.5 7.88 3.13 8 4c.13-.87 1.13-1.5 2.25-1.5C12 2.5 13.5 4 13.5 6.5 13.5 10.5 8 14 8 14z"/></svg>
+              8
+            </button>
+            <button class="comment__action" data-i18n="comments.reply">回复</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="comment">
+        <div class="comment__avatar">W</div>
+        <div class="comment__body">
+          <p class="comment__author">Wang Wei <span class="comment__time">1 周前</span></p>
+          <p class="comment__text" data-i18n="comments.c3">I didn't know Cantonese Opera was this beautiful. The subtitles really helped me understand the art form. More content like this please!</p>
+          <div class="comment__actions">
+            <button class="comment__action">
+              <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 14s-5.5-3.5-5.5-7.5C2.5 4 4 2.5 5.75 2.5 6.88 2.5 7.88 3.13 8 4c.13-.87 1.13-1.5 2.25-1.5C12 2.5 13.5 4 13.5 6.5 13.5 10.5 8 14 8 14z"/></svg>
+              5
+            </button>
+            <button class="comment__action" data-i18n="comments.reply">回复</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="gold-line">
+
+  <!-- Related Videos -->
+  <section class="related">
+    <h2 class="related__title" data-i18n="related.title">相关视频</h2>
+    <div class="related__grid">
+      <a href="video-detail.html" class="video-card">
+        <div class="video-card__thumb">
+          <img src="https://images.unsplash.com/photo-1548013146-72479768bada?w=400&q=80" alt="粤剧脸谱">
+          <span class="video-card__duration">10:52</span>
+          <div class="video-card__play"><svg viewBox="0 0 24 24" fill="#1A1A2E"><path d="M8 5v14l11-7z"/></svg></div>
+        </div>
+        <div class="video-card__body">
+          <p class="video-card__tag">粤剧</p>
+          <h3 class="video-card__title">脸谱的秘密：粤剧角色的色彩语言</h3>
+        </div>
+      </a>
+      <a href="video-detail.html" class="video-card">
+        <div class="video-card__thumb">
+          <img src="https://images.unsplash.com/photo-1551385298-5eb184a8e853?w=400&q=80" alt="醒狮">
+          <span class="video-card__duration">08:21</span>
+          <div class="video-card__play"><svg viewBox="0 0 24 24" fill="#1A1A2E"><path d="M8 5v14l11-7z"/></svg></div>
+        </div>
+        <div class="video-card__body">
+          <p class="video-card__tag">醒狮</p>
+          <h3 class="video-card__title">醒狮腾跃：佛山狮头的扎作与舞动</h3>
+        </div>
+      </a>
+      <a href="video-detail.html" class="video-card">
+        <div class="video-card__thumb">
+          <img src="https://images.unsplash.com/photo-1577720643272-265f09367456?w=400&q=80" alt="广绣">
+          <span class="video-card__duration">15:07</span>
+          <div class="video-card__play"><svg viewBox="0 0 24 24" fill="#1A1A2E"><path d="M8 5v14l11-7z"/></svg></div>
+        </div>
+        <div class="video-card__body">
+          <p class="video-card__tag">广绣</p>
+          <h3 class="video-card__title">针线之间：广绣传人的日常与坚守</h3>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- Share Modal -->
+  <div class="modal-overlay" id="shareModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-md)">
+        <h3 class="modal__title" data-i18n="share.title">分享视频</h3>
+        <button class="modal__close" onclick="closeShareModal()" data-i18n="share.close">关闭</button>
+      </div>
+      <div class="modal__link-row">
+        <input class="modal__link-input" type="text" value="https://lingnan.heritage/video/flower-sleeve" readonly>
+        <button class="modal__copy-btn" onclick="copyLink()" data-i18n="share.copy">复制</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div>
+        <p class="footer__brand">岭南遗韵</p>
+        <p class="footer__copy">© 2024 岭南遗韵 — 传承不应被遗忘</p>
+      </div>
+      <ul class="footer__links">
+        <li><a href="#" class="footer__link">关于我们</a></li>
+        <li><a href="#" class="footer__link">联系方式</a></li>
+        <li><a href="#" class="footer__link">隐私政策</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script>
+    // Like toggle
+    let liked = false;
+    let likeCount = 186;
+    function toggleLike() {
+      liked = !liked;
+      likeCount += liked ? 1 : -1;
+      const btn = document.getElementById('likeBtn');
+      const countEl = document.getElementById('likeCount');
+      countEl.textContent = likeCount;
+      btn.classList.toggle('action-btn--liked', liked);
+    }
+
+    // Share modal
+    function openShareModal() {
+      document.getElementById('shareModal').classList.add('modal-overlay--active');
+    }
+    function closeShareModal() {
+      document.getElementById('shareModal').classList.remove('modal-overlay--active');
+    }
+    function copyLink() {
+      const input = document.querySelector('.modal__link-input');
+      input.select();
+      document.execCommand('copy');
+    }
+
+    // Comment submit
+    function submitComment(e) {
+      e.preventDefault();
+      const textarea = document.querySelector('.comment-form__input');
+      if (!textarea.value.trim()) return false;
+      // In real app, this would POST to server
+      alert('评论已发布！');
+      textarea.value = '';
+      return false;
+    }
+
+    // i18n
+    const i18n = {
+      zh: {
+        'nav.explore': '探索非遗', 'nav.featured': '精选视频', 'nav.latest': '最新发布', 'nav.ai': 'AI 问答',
+        'info.tag': '粤剧', 'info.title': '花旦的水袖：一挥一收间的百年传承',
+        'info.share': '分享', 'info.download': '下载', 'info.author': '拍摄：岭南非遗记录小组',
+        'info.desc': '粤剧花旦的水袖，不仅仅是舞台上的装饰，更是数百年表演艺术的结晶。每一个挥袖、收袖的动作，都蕴含着角色的情感与故事。本片跟随广州粤剧院的青年花旦陈晓琳，记录她从清晨练功到登台演出的日常，展现水袖背后不为人知的坚持与传承。',
+        'comments.title': '评论', 'comments.placeholder': '写下你的想法…', 'comments.submit': '发布',
+        'comments.reply': '回复',
+        'comments.c1': '第一次这么近距离看到水袖的细节，原来每一个动作都有名字和讲究。粤剧太美了。',
+        'comments.c2': '看到陈老师每天练功四五个小时，真的很感动。传统艺术的传承需要这样的坚持。',
+        'comments.c3': '没想到粤剧这么美。字幕真的帮助我理解了这门艺术形式。希望能有更多这样的内容！',
+        'related.title': '相关视频',
+        'share.title': '分享视频', 'share.close': '关闭', 'share.copy': '复制'
+      },
+      en: {
+        'nav.explore': 'Explore', 'nav.featured': 'Featured', 'nav.latest': 'Latest', 'nav.ai': 'AI Assistant',
+        'info.tag': 'Cantonese Opera', 'info.title': 'The Water Sleeves: A Century of Inheritance in Every Gesture',
+        'info.share': 'Share', 'info.download': 'Download', 'info.author': 'By: Lingnan Heritage Documentary Team',
+        'info.desc': 'The water sleeves of Cantonese Opera are not merely stage decoration — they are the crystallization of centuries of performing art. Every sweep and gather carries the character\'s emotions and story. This film follows Chen Xiaolin, a young lead actress at the Guangzhou Cantonese Opera Theater, documenting her daily routine from morning practice to stage performance, revealing the perseverance behind the sleeves.',
+        'comments.title': 'Comments', 'comments.placeholder': 'Share your thoughts…', 'comments.submit': 'Post',
+        'comments.reply': 'Reply',
+        'comments.c1': 'First time seeing the details of water sleeves up close — every movement has a name and meaning. Cantonese Opera is beautiful.',
+        'comments.c2': 'Seeing Teacher Chen practice for four to five hours daily is truly moving. Traditional arts need this kind of dedication.',
+        'comments.c3': 'I didn\'t know Cantonese Opera was this beautiful. The subtitles really helped me understand the art form. More content like this please!',
+        'related.title': 'Related Videos',
+        'share.title': 'Share Video', 'share.close': 'Close', 'share.copy': 'Copy'
+      }
+    };
+    let currentLang = 'zh';
+    function toggleLang() {
+      currentLang = currentLang === 'zh' ? 'en' : 'zh';
+      applyLang();
+    }
+    function applyLang() {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[currentLang][key]) el.textContent = i18n[currentLang][key];
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (i18n[currentLang][key]) el.placeholder = i18n[currentLang][key];
+      });
+      document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : 'en';
+    }
+  </script>
+
+</body>
+</html>

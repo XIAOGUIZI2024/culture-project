@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>岭南遗韵 — 非遗文化视频</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700;900&family=Noto+Sans+SC:wght@300;400;500;700&family=Playfair+Display:wght@700;900&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ===== Token System ===== */
+    :root {
+      --ink: #1A1A2E;
+      --night: #16213E;
+      --gold: #C9A96E;
+      --paper: #E8D5B7;
+      --vermilion: #B8432F;
+      --rice: #F5F0E8;
+      --gold-dim: rgba(201, 169, 110, 0.15);
+      --gold-glow: rgba(201, 169, 110, 0.4);
+
+      --font-display: 'Noto Serif SC', 'Playfair Display', serif;
+      --font-body: 'Noto Sans SC', 'Inter', sans-serif;
+
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 2rem;
+      --space-xl: 4rem;
+      --space-2xl: 6rem;
+
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 16px;
+    }
+
+    /* ===== Reset ===== */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--ink);
+      color: var(--rice);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    img, video {
+      display: block;
+      max-width: 100%;
+    }
+
+    /* ===== Utility ===== */
+    .container {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 var(--space-lg);
+    }
+
+    /* ===== Gold Divider (Signature Element) ===== */
+    .gold-line {
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        var(--gold) 15%,
+        var(--gold) 85%,
+        transparent 100%
+      );
+      border: none;
+      opacity: 0.6;
+    }
+
+    .gold-line--short {
+      width: 60px;
+      margin: var(--space-md) auto;
+    }
+
+    /* ===== Navigation ===== */
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: var(--space-md) 0;
+      background: linear-gradient(180deg, rgba(26,26,46,0.95) 0%, rgba(26,26,46,0) 100%);
+      backdrop-filter: blur(8px);
+      transition: background 0.3s ease;
+    }
+
+    .nav__inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav__brand {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--gold);
+      letter-spacing: 0.1em;
+    }
+
+    .nav__brand span {
+      font-weight: 400;
+      color: var(--rice);
+      font-size: 0.875rem;
+      margin-left: var(--space-sm);
+      letter-spacing: 0.05em;
+      vertical-align: middle;
+    }
+
+    .nav__links {
+      display: flex;
+      align-items: center;
+      gap: var(--space-lg);
+      list-style: none;
+    }
+
+    .nav__link {
+      font-size: 0.875rem;
+      font-weight: 400;
+      letter-spacing: 0.05em;
+      color: var(--paper);
+      opacity: 0.7;
+      transition: opacity 0.2s ease, color 0.2s ease;
+      position: relative;
+    }
+
+    .nav__link:hover,
+    .nav__link:focus-visible {
+      opacity: 1;
+      color: var(--gold);
+    }
+
+    .nav__link::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background: var(--gold);
+      transition: width 0.3s ease;
+    }
+
+    .nav__link:hover::after {
+      width: 100%;
+    }
+
+    .nav__lang-toggle {
+      font-size: 0.75rem;
+      padding: 4px 12px;
+      border: 1px solid var(--gold);
+      border-radius: 100px;
+      color: var(--gold);
+      letter-spacing: 0.1em;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .nav__lang-toggle:hover {
+      background: var(--gold);
+      color: var(--ink);
+    }
+
+    /* ===== Hero ===== */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .hero__bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 20% 50%, rgba(184, 67, 47, 0.08) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 30%, rgba(201, 169, 110, 0.06) 0%, transparent 50%),
+        linear-gradient(180deg, var(--ink) 0%, var(--night) 100%);
+    }
+
+    .hero__pattern {
+      position: absolute;
+      inset: 0;
+      opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 5 L55 30 L30 55 L5 30 Z' fill='none' stroke='%23C9A96E' stroke-width='0.5'/%3E%3C/svg%3E");
+      background-size: 60px 60px;
+    }
+
+    .hero__content {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-xl);
+      align-items: center;
+      padding-top: 80px;
+    }
+
+    .hero__text {
+      max-width: 560px;
+    }
+
+    .hero__eyebrow {
+      font-size: 0.75rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: var(--space-md);
+    }
+
+    .hero__title {
+      font-family: var(--font-display);
+      font-size: clamp(2.5rem, 5vw, 4.5rem);
+      font-weight: 900;
+      line-height: 1.15;
+      color: var(--rice);
+      margin-bottom: var(--space-lg);
+    }
+
+    .hero__title em {
+      font-style: normal;
+      color: var(--gold);
+    }
+
+    .hero__desc {
+      font-size: 1rem;
+      color: var(--paper);
+      opacity: 0.7;
+      line-height: 1.8;
+      margin-bottom: var(--space-xl);
+      max-width: 440px;
+    }
+
+    .hero__cta {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: 14px 32px;
+      background: var(--gold);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.875rem;
+      letter-spacing: 0.05em;
+      border-radius: var(--radius-sm);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .hero__cta:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(201, 169, 110, 0.3);
+    }
+
+    .hero__cta svg {
+      width: 16px;
+      height: 16px;
+      transition: transform 0.2s ease;
+    }
+
+    .hero__cta:hover svg {
+      transform: translateX(3px);
+    }
+
+    .hero__video-preview {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      aspect-ratio: 16 / 10;
+      background: var(--night);
+      box-shadow: 0 24px 80px rgba(0,0,0,0.4);
+      border: 1px solid rgba(201, 169, 110, 0.15);
+    }
+
+    .hero__video-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .hero__play-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: rgba(201, 169, 110, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .hero__play-btn:hover {
+      transform: translate(-50%, -50%) scale(1.08);
+      background: var(--gold);
+    }
+
+    .hero__play-btn svg {
+      width: 24px;
+      height: 24px;
+      margin-left: 3px;
+    }
+
+    .hero__scroll-hint {
+      position: absolute;
+      bottom: var(--space-lg);
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-xs);
+      color: var(--gold);
+      opacity: 0.5;
+      font-size: 0.625rem;
+      letter-spacing: 0.2em;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(6px); }
+    }
+
+    /* ===== Categories ===== */
+    .categories {
+      padding: var(--space-2xl) 0;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: var(--space-xl);
+    }
+
+    .section-header__label {
+      font-size: 0.75rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: var(--space-sm);
+    }
+
+    .section-header__title {
+      font-family: var(--font-display);
+      font-size: clamp(1.75rem, 3vw, 2.5rem);
+      font-weight: 700;
+      color: var(--rice);
+    }
+
+    .categories__grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: var(--space-lg);
+    }
+
+    .category-card {
+      position: relative;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      aspect-ratio: 3 / 4;
+      background: var(--night);
+      border: 1px solid rgba(201, 169, 110, 0.1);
+      transition: transform 0.3s ease, border-color 0.3s ease;
+      cursor: pointer;
+    }
+
+    .category-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--gold);
+    }
+
+    .category-card__bg {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 40%, rgba(26,26,46,0.9) 100%);
+    }
+
+    .category-card__img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+
+    .category-card:hover .category-card__img {
+      transform: scale(1.05);
+    }
+
+    .category-card__info {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: var(--space-lg);
+    }
+
+    .category-card__name {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--rice);
+      margin-bottom: var(--space-xs);
+    }
+
+    .category-card__count {
+      font-size: 0.75rem;
+      color: var(--gold);
+      opacity: 0.8;
+    }
+
+    /* ===== Featured Videos ===== */
+    .featured {
+      padding: var(--space-2xl) 0;
+    }
+
+    .featured__grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-lg);
+    }
+
+    .video-card {
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: var(--night);
+      border: 1px solid rgba(201, 169, 110, 0.08);
+      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .video-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(201, 169, 110, 0.3);
+      box-shadow: 0 16px 48px rgba(0,0,0,0.3);
+    }
+
+    .video-card__thumb {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: var(--ink);
+      overflow: hidden;
+    }
+
+    .video-card__thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+
+    .video-card:hover .video-card__thumb img {
+      transform: scale(1.05);
+    }
+
+    .video-card__duration {
+      position: absolute;
+      bottom: var(--space-sm);
+      right: var(--space-sm);
+      background: rgba(0,0,0,0.75);
+      color: var(--rice);
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      letter-spacing: 0.05em;
+    }
+
+    .video-card__play {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.8);
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: rgba(201, 169, 110, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .video-card:hover .video-card__play {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .video-card__play svg {
+      width: 18px;
+      height: 18px;
+      margin-left: 2px;
+    }
+
+    .video-card__body {
+      padding: var(--space-md) var(--space-lg);
+    }
+
+    .video-card__tag {
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--vermilion);
+      margin-bottom: var(--space-xs);
+    }
+
+    .video-card__title {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--rice);
+      margin-bottom: var(--space-sm);
+      line-height: 1.4;
+    }
+
+    .video-card__meta {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      font-size: 0.75rem;
+      color: var(--paper);
+      opacity: 0.5;
+    }
+
+    .video-card__meta-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .video-card__meta-item svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    /* ===== Latest Videos ===== */
+    .latest {
+      padding: var(--space-2xl) 0;
+    }
+
+    .latest__list {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--space-lg);
+    }
+
+    .video-card--compact .video-card__body {
+      padding: var(--space-sm) 0;
+    }
+
+    .video-card--compact .video-card__title {
+      font-size: 0.875rem;
+    }
+
+    /* ===== AI Assistant Entry ===== */
+    .ai-entry {
+      padding: var(--space-2xl) 0;
+      text-align: center;
+    }
+
+    .ai-entry__card {
+      position: relative;
+      padding: var(--space-xl) var(--space-lg);
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, rgba(201, 169, 110, 0.08) 0%, rgba(184, 67, 47, 0.05) 100%);
+      border: 1px solid rgba(201, 169, 110, 0.2);
+      overflow: hidden;
+    }
+
+    .ai-entry__card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -20%;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(201, 169, 110, 0.06) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+
+    .ai-entry__icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto var(--space-lg);
+      border-radius: 50%;
+      background: var(--gold-dim);
+      border: 1px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ai-entry__icon svg {
+      width: 24px;
+      height: 24px;
+      color: var(--gold);
+    }
+
+    .ai-entry__title {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--rice);
+      margin-bottom: var(--space-sm);
+    }
+
+    .ai-entry__desc {
+      font-size: 0.875rem;
+      color: var(--paper);
+      opacity: 0.6;
+      max-width: 480px;
+      margin: 0 auto var(--space-lg);
+      line-height: 1.7;
+    }
+
+    .ai-entry__btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: 12px 28px;
+      border: 1px solid var(--gold);
+      border-radius: var(--radius-sm);
+      color: var(--gold);
+      font-size: 0.875rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .ai-entry__btn:hover {
+      background: var(--gold);
+      color: var(--ink);
+    }
+
+    /* ===== Footer ===== */
+    .footer {
+      padding: var(--space-xl) 0;
+      border-top: 1px solid rgba(201, 169, 110, 0.1);
+    }
+
+    .footer__inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .footer__brand {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      color: var(--gold);
+      letter-spacing: 0.1em;
+    }
+
+    .footer__copy {
+      font-size: 0.75rem;
+      color: var(--paper);
+      opacity: 0.4;
+    }
+
+    .footer__links {
+      display: flex;
+      gap: var(--space-lg);
+      list-style: none;
+    }
+
+    .footer__link {
+      font-size: 0.75rem;
+      color: var(--paper);
+      opacity: 0.5;
+      transition: opacity 0.2s ease;
+    }
+
+    .footer__link:hover {
+      opacity: 1;
+      color: var(--gold);
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 1024px) {
+      .hero__content {
+        grid-template-columns: 1fr;
+        gap: var(--space-lg);
+      }
+
+      .hero__video-preview {
+        max-width: 600px;
+      }
+
+      .featured__grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .latest__list {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .nav__links {
+        display: none;
+      }
+
+      .nav__mobile-toggle {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 4px;
+      }
+
+      .nav__mobile-toggle span {
+        display: block;
+        width: 20px;
+        height: 2px;
+        background: var(--rice);
+        border-radius: 1px;
+      }
+
+      .hero__content {
+        padding-top: 100px;
+      }
+
+      .hero__title {
+        font-size: 2rem;
+      }
+
+      .categories__grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .featured__grid {
+        grid-template-columns: 1fr;
+      }
+
+      .latest__list {
+        grid-template-columns: 1fr;
+      }
+
+      .footer__inner {
+        flex-direction: column;
+        gap: var(--space-md);
+        text-align: center;
+      }
+    }
+
+    /* ===== Reduced Motion ===== */
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* ===== Focus Visible ===== */
+    :focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    /* ===== Mobile Nav Toggle (hidden on desktop) ===== */
+    .nav__mobile-toggle {
+      display: none;
+    }
+
+    @media (max-width: 640px) {
+      .nav__mobile-toggle {
+        display: flex;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="nav">
+    <div class="container nav__inner">
+      <a href="index.html" class="nav__brand">
+        岭南遗韵<span>Lingnan Heritage</span>
+      </a>
+      <ul class="nav__links">
+        <li><a href="#categories" class="nav__link" data-i18n="nav.explore">探索非遗</a></li>
+        <li><a href="#featured" class="nav__link" data-i18n="nav.featured">精选视频</a></li>
+        <li><a href="#latest" class="nav__link" data-i18n="nav.latest">最新发布</a></li>
+        <li><a href="ai-assistant.html" class="nav__link" data-i18n="nav.ai">AI 问答</a></li>
+        <li><button class="nav__lang-toggle" onclick="toggleLang()">EN / 中</button></li>
+      </ul>
+      <button class="nav__mobile-toggle" aria-label="打开菜单">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero__bg"></div>
+    <div class="hero__pattern"></div>
+    <div class="container hero__content">
+      <div class="hero__text">
+        <p class="hero__eyebrow" data-i18n="hero.eyebrow">岭南 · 非物质文化遗产</p>
+        <h1 class="hero__title">
+          <span data-i18n="hero.title1">看见</span><em data-i18n="hero.title2">活着的</em><span data-i18n="hero.title3">传统</span>
+        </h1>
+        <p class="hero__desc" data-i18n="hero.desc">
+          粤剧的唱腔、醒狮的腾跃、广绣的针脚——每一帧视频都在记录那些不该被遗忘的手艺与故事。
+        </p>
+        <a href="#featured" class="hero__cta">
+          <span data-i18n="hero.cta">开始探索</span>
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M6.5 3.5L11 8l-4.5 4.5L5.4 11.4 8.8 8 5.4 4.6z"/></svg>
+        </a>
+      </div>
+      <div class="hero__video-preview">
+        <img src="https://images.unsplash.com/photo-1548013146-72479768bada?w=800&q=80" alt="岭南文化视频预览">
+        <button class="hero__play-btn" aria-label="播放视频">
+          <svg viewBox="0 0 24 24" fill="#1A1A2E"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="hero__scroll-hint">
+      <span data-i18n="hero.scroll">向下滚动</span>
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M6 8L1 3h10z"/></svg>
+    </div>
+  </section>
+
+  <hr class="gold-line">
+
+  <!-- Categories -->
+  <section class="categories" id="categories">
+    <div class="container">
+      <div class="section-header">
+        <p class="section-header__label" data-i18n="cat.label">CATEGORIES</p>
+        <h2 class="section-header__title" data-i18n="cat.title">探索非遗分类</h2>
+        <hr class="gold-line gold-line--short">
+      </div>
+      <div class="categories__grid">
+        <a href="video-detail.html" class="category-card">
+          <img class="category-card__img" src="https://images.unsplash.com/photo-1603190287605-e6ade32fa852?w=400&q=80" alt="粤剧">
+          <div class="category-card__bg"></div>
+          <div class="category-card__info">
+            <h3 class="category-card__name" data-i18n="cat.opera">粤剧</h3>
+            <p class="category-card__count" data-i18n="cat.operaCount">12 个视频</p>
+          </div>
+        </a>
+        <a href="video-detail.html" class="category-card">
+          <img class="category-card__img" src="https://images.unsplash.com/photo-1551385298-5eb184a8e853?w=400&q=80" alt="醒狮">
+          <div class="category-card__bg"></div>
+          <div class="category-card__info">
+            <h3 class="category-card__name" data-i18n="cat.lion">醒狮</h3>
+            <p class="category-card__count" data-i18n="cat.lionCount">8 个视频</p>
+          </div>
+        </a>
+        <a href="video-detail.html" class="category-card">
+          <img class="category-card__img" src="https://images.unsplash.com/photo-1577720643272-265f09367456?w=400&q=80" alt="广绣">
+          <div class="category-card__bg"></div>
+          <div class="category-card__info">
+            <h3 class="category-card__name" data-i18n="cat.embroidery">广绣</h3>
+            <p class="category-card__count" data-i18n="cat.embroideryCount">6 个视频</p>
+          </div>
+        </a>
+        <a href="video-detail.html" class="category-card">
+          <img class="category-card__img" src="https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?w=400&q=80" alt="陶瓷">
+          <div class="category-card__bg"></div>
+          <div class="category-card__info">
+            <h3 class="category-card__name" data-i18n="cat.ceramics">陶瓷</h3>
+            <p class="category-card__count" data-i18n="cat.ceramicsCount">9 个视频</p>
+          </div>
+        </a>
+        <a href="video-detail.html" class="category-card">
+          <img class="category-card__img" src="https://images.unsplash.com/photo-1604076913837-52ab5f20cf2d?w=400&q=80" alt="剪纸">
+          <div class="category-card__bg"></div>
+          <div class="category-card__info">
+            <h3 class="category-card__name" data-i18n="cat.paperCut">剪纸</h3>
+            <p class="category-card__count" data-i18n="cat.paperCutCount">5 个视频</p>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <hr class="gold-line">
+
+  <!-- Featured Videos -->
+  <section class="featured" id="featured">
+    <div class="container">
+      <div class="section-header">
+        <p class="section-header__label" data-i18n="feat.label">FEATURED</p>
+        <h2 class="section-header__title" data-i18n="feat.title">精选视频</h2>
+        <hr class="gold-line gold-line--short">
+      </div>
+      <div class="featured__grid">
+        <a href="video-detail.html" class="video-card">
+          <div class="video-card__thumb">
+            <img src="https://images.unsplash.com/photo-1548013146-72479768bada?w=600&q=80" alt="粤剧花旦">
+            <span class="video-card__duration">12:34</span>
+            <div class="video-card__play">
+              <svg viewBox="0 0 24 24" fill="#1A1A2E"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+          </div>
+          <div class="video-card__body">
+            <p class="video-card__tag" data-i18n="feat.tag1">粤剧</p>
+            <h3 class="video-card__title" data-i18n="feat.title1">花旦的水袖：一挥一收间的百年传承</h3>
+            <div class="video-card__meta">
+              <span class="video-card__meta-item">
+                <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 3C4.5 3 1.5 5.5 0 8c1.5 2.5 4.5 5 8 5s6.5-2.5 8-5c-1.5-2.5-4.5-5-8-5zm0 8a3 3 0 110-6 3 3 0 010 6z"/></svg>
+                2.3k
+              </span>
+              <span class="video-card__meta-item">
+                <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1l2.2 4.5L15 6.2l-3.5 3.4.8 4.9L8 12.2 3.7 14.5l.8-4.9L1 6.2l4.8-.7z"/></svg>
+                186
+              </span>
+            </div>
+          </div>
+        </a>
+        <a href="video-detail.html" class="video-card">
+          <div class="video-card__thumb">
+            <img src="https://images.unsplash.com/photo-1551385298-5eb184a8e853?w=600&q=80" alt="醒狮表演">
+            <span class="video-card__duration">08:21</span>
+            <div class="video-card__play">
+              <svg viewBox="0 0 24 24" fill="#1A1A2E"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+          </div>
+          <div class="video-card__body">
+            <p class="video-card__tag" data-i18n="feat.tag2">醒狮</p>
+            <h3 class="video-card__title" data-i18n="feat.title2">醒狮腾跃：佛山狮头的扎作与舞动</h3>
+            <div class="video-card__meta">
+              <span class="video-card__meta-item">
+                <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 3C4.5 3 1.5 5.5 0 8c1.5 2.5 4.5 5 8 5s6.5-2.5 8-5c-1.5-2.5-4.5-5-8-5zm0 8a3 3 0 110-6 3 3 0 010 6z"/></svg>
+                1.8k
+              </span>
+              <span class="video-card__meta-item">
+                <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1l2.2 4.5L15 6.2l-3.5 3.4.8 4.9L8 12.2 3.7 14.5l.8-4.9L1 6.2l4.8-.7z"/></svg>
+                142
+              </span>
+            </div>
+          </div>
+        </a>
+        <a href="video-detail.html" class="video-card">
+          <div class="video-card__thumb">
+            <img src="https://images.unsplash.com/photo-1577720643272-265f09367456?w=600&q=80" alt="广绣工艺">
+            <span class="video-card__duration">15:07</span>
+            <div class="video-card__play">
+              <svg viewBox="0 0 24 24" fill="#1A1A2E"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+          </div>
+          <div class="video-card__body">
+            <p class="video-card__tag" data-i18n="feat.tag3">广绣</p>
+            <h3 class="video-card__title" data-i18n="feat.title3">针线之间：广绣传人的日常与坚守</h3>
+            <div class="video-card__meta">
+              <span class="video-card__meta-item">
+                <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 3C4.5 3 1.5 5.5 0 8c1.5 2.5 4.5 5 8 5s6.5-2.5 8-5c-1.5-2.5-4.5-5-8-5zm0 8a3 3 0 110-6 3 3 0 010 6z"/></svg>
+                1.5k
+              </span>
+              <span class="video-card__meta-item">
+                <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1l2.2 4.5L15 6.2l-3.5 3.4.8 4.9L8 12.2 3.7 14.5l.8-4.9L1 6.2l4.8-.7z"/></svg>
+                98
+              </span>
+            </div>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <hr class="gold-line">
+
+  <!-- Latest Videos -->
+  <section class="latest" id="latest">
+    <div class="container">
+      <div class="section-header">
+        <p class="section-header__label" data-i18n="late.label">LATEST</p>
+        <h2 class="section-header__title" data-i18n="late.title">最新发布</h2>
+        <hr class="gold-line gold-line--short">
+      </div>
+      <div class="latest__list">
+        <a href="video-detail.html" class="video-card video-card--compact">
+          <div class="video-card__thumb">
+            <img src="https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?w=400&q=80" alt="石湾陶塑">
+            <span class="video-card__duration">06:45</span>
+            <div class="video-card__play">
+              <svg viewBox="0 0 24 24" fill="#1A1A2E"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+          </div>
+          <div class="video-card__body">
+            <p class="video-card__tag">陶瓷</p>
+            <h3 class="video-card__title">石湾陶塑：泥土中的岭南神韵</h3>
+            <div class="video-card__meta">
+              <span class="video-card__meta-item">
+                <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 3C4.5 3 1.5 5.5 0 8c1.5 2.5 4.5 5 8 5s6.5-2.5 8-5c-1.5-2.5-4.5-5-8-5zm0 8a3 3 0 110-6 3 3 0 010 6z"/></svg>
+                890
+              </span>
+              <span class="video-card__meta-item">
+                <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1l2.2 4.5L15 6.2l-3.5 3.4.8 4.9L8 12.2 3.7 14.5l.8-4.9L1 6.2l4.8-.7z"/></svg>
+                67
+              </span>
+            </div>
+          </div>
+        </a>
+        <a href="video-detail.html" class="video-card video-card--compact">
+          <div class="video-card__thumb">
+            <img src="https://images.unsplash.com/photo-1604076913837-52ab5f20cf2d?w=400&q=80" alt="佛山剪纸">
+            <span class="video-card__duration">04:18</span>
+            <div class="video-card__play">
+              <svg viewBox="0 0 24 24" fill="#1A1A2E"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+          </div>
+          <div class="video-card__body">
+            <p class="video-card__tag">剪纸</p>
+            <h3 class="video-card__title">佛山剪纸：一把剪刀剪出万象</h3>
+            <div class="video-card__meta">
+              <span class="video-card__meta-item">
+                <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 3C4.5 3 1.5 5.5 0 8c1.5 2.5 4.5 5 8 5s6.5-2.5 8-5c-1.5-2.5-4.5-5-8-5zm0 8a3 3 0 110-6 3 3 0 010 6z"/></svg>
+                650
+              </span>
+              <span class="video-card__meta-item">
+                <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1l2.2 4.5L15 6.2l-3.5 3.4.8 4.9L8 12.2 3.7 14.5l.8-4.9L1 6.2l4.8-.7z"/></svg>
+                45
+              </span>
+            </div>
+          </div>
+        </a>
+        <a href="video-detail.html" class="video-card video-card--compact">
+          <div class="video-card__thumb">
+            <img src="https://images.unsplash.com/photo-1548013146-72479768bada?w=400&q=80" alt="粤剧脸谱">
+            <span class="video-card__duration">10:52</span>
+            <div class="video-card__play">
+              <svg viewBox="0 0 24 24" fill="#1A1A2E"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+          </div>
+          <div class="video-card__body">
+            <p class="video-card__tag">粤剧</p>
+            <h3 class="video-card__title">脸谱的秘密：粤剧角色的色彩语言</h3>
+            <div class="video-card__meta">
+              <span class="video-card__meta-item">
+                <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 3C4.5 3 1.5 5.5 0 8c1.5 2.5 4.5 5 8 5s6.5-2.5 8-5c-1.5-2.5-4.5-5-8-5zm0 8a3 3 0 110-6 3 3 0 010 6z"/></svg>
+                1.1k
+              </span>
+              <span class="video-card__meta-item">
+                <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1l2.2 4.5L15 6.2l-3.5 3.4.8 4.9L8 12.2 3.7 14.5l.8-4.9L1 6.2l4.8-.7z"/></svg>
+                78
+              </span>
+            </div>
+          </div>
+        </a>
+        <a href="video-detail.html" class="video-card video-card--compact">
+          <div class="video-card__thumb">
+            <img src="https://images.unsplash.com/photo-1551385298-5eb184a8e853?w=400&q=80" alt="醒狮鼓法">
+            <span class="video-card__duration">07:33</span>
+            <div class="video-card__play">
+              <svg viewBox="0 0 24 24" fill="#1A1A2E"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+          </div>
+          <div class="video-card__body">
+            <p class="video-card__tag">醒狮</p>
+            <h3 class="video-card__title">鼓声起狮：醒狮鼓法的节奏密码</h3>
+            <div class="video-card__meta">
+              <span class="video-card__meta-item">
+                <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 3C4.5 3 1.5 5.5 0 8c1.5 2.5 4.5 5 8 5s6.5-2.5 8-5c-1.5-2.5-4.5-5-8-5zm0 8a3 3 0 110-6 3 3 0 010 6z"/></svg>
+                760
+              </span>
+              <span class="video-card__meta-item">
+                <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1l2.2 4.5L15 6.2l-3.5 3.4.8 4.9L8 12.2 3.7 14.5l.8-4.9L1 6.2l4.8-.7z"/></svg>
+                53
+              </span>
+            </div>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <hr class="gold-line">
+
+  <!-- AI Assistant Entry -->
+  <section class="ai-entry">
+    <div class="container">
+      <div class="ai-entry__card">
+        <div class="ai-entry__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <h2 class="ai-entry__title" data-i18n="ai.title">AI 非遗问答助手</h2>
+        <p class="ai-entry__desc" data-i18n="ai.desc">
+          想了解某项非遗的历史渊源？想知道哪里可以体验醒狮课程？向 AI 助手提问，获取关于岭南非遗文化的智能解答。
+        </p>
+        <a href="ai-assistant.html" class="ai-entry__btn">
+          <span data-i18n="ai.cta">开始对话</span>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M6.5 3.5L11 8l-4.5 4.5L5.4 11.4 8.8 8 5.4 4.6z"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div>
+        <p class="footer__brand">岭南遗韵</p>
+        <p class="footer__copy" data-i18n="footer.copy">© 2024 岭南遗韵 — 传承不应被遗忘</p>
+      </div>
+      <ul class="footer__links">
+        <li><a href="#" class="footer__link" data-i18n="footer.about">关于我们</a></li>
+        <li><a href="#" class="footer__link" data-i18n="footer.contact">联系方式</a></li>
+        <li><a href="#" class="footer__link" data-i18n="footer.privacy">隐私政策</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <!-- i18n Script -->
+  <script>
+    const i18n = {
+      zh: {
+        'nav.explore': '探索非遗',
+        'nav.featured': '精选视频',
+        'nav.latest': '最新发布',
+        'nav.ai': 'AI 问答',
+        'hero.eyebrow': '岭南 · 非物质文化遗产',
+        'hero.title1': '看见',
+        'hero.title2': '活着的',
+        'hero.title3': '传统',
+        'hero.desc': '粤剧的唱腔、醒狮的腾跃、广绣的针脚——每一帧视频都在记录那些不该被遗忘的手艺与故事。',
+        'hero.cta': '开始探索',
+        'hero.scroll': '向下滚动',
+        'cat.label': 'CATEGORIES',
+        'cat.title': '探索非遗分类',
+        'cat.opera': '粤剧',
+        'cat.operaCount': '12 个视频',
+        'cat.lion': '醒狮',
+        'cat.lionCount': '8 个视频',
+        'cat.embroidery': '广绣',
+        'cat.embroideryCount': '6 个视频',
+        'cat.ceramics': '陶瓷',
+        'cat.ceramicsCount': '9 个视频',
+        'cat.paperCut': '剪纸',
+        'cat.paperCutCount': '5 个视频',
+        'feat.label': 'FEATURED',
+        'feat.title': '精选视频',
+        'feat.tag1': '粤剧',
+        'feat.title1': '花旦的水袖：一挥一收间的百年传承',
+        'feat.tag2': '醒狮',
+        'feat.title2': '醒狮腾跃：佛山狮头的扎作与舞动',
+        'feat.tag3': '广绣',
+        'feat.title3': '针线之间：广绣传人的日常与坚守',
+        'late.label': 'LATEST',
+        'late.title': '最新发布',
+        'ai.title': 'AI 非遗问答助手',
+        'ai.desc': '想了解某项非遗的历史渊源？想知道哪里可以体验醒狮课程？向 AI 助手提问，获取关于岭南非遗文化的智能解答。',
+        'ai.cta': '开始对话',
+        'footer.copy': '© 2024 岭南遗韵 — 传承不应被遗忘',
+        'footer.about': '关于我们',
+        'footer.contact': '联系方式',
+        'footer.privacy': '隐私政策'
+      },
+      en: {
+        'nav.explore': 'Explore',
+        'nav.featured': 'Featured',
+        'nav.latest': 'Latest',
+        'nav.ai': 'AI Assistant',
+        'hero.eyebrow': 'Lingnan · Intangible Cultural Heritage',
+        'hero.title1': 'See the',
+        'hero.title2': 'Living',
+        'hero.title3': 'Tradition',
+        'hero.desc': 'The aria of Cantonese Opera, the leap of the Lion Dance, the stitch of Cantonese Embroidery — every frame records the crafts and stories that should not be forgotten.',
+        'hero.cta': 'Start Exploring',
+        'hero.scroll': 'Scroll Down',
+        'cat.label': 'CATEGORIES',
+        'cat.title': 'Explore Heritage Categories',
+        'cat.opera': 'Cantonese Opera',
+        'cat.operaCount': '12 videos',
+        'cat.lion': 'Lion Dance',
+        'cat.lionCount': '8 videos',
+        'cat.embroidery': 'Embroidery',
+        'cat.embroideryCount': '6 videos',
+        'cat.ceramics': 'Ceramics',
+        'cat.ceramicsCount': '9 videos',
+        'cat.paperCut': 'Paper Cutting',
+        'cat.paperCutCount': '5 videos',
+        'feat.label': 'FEATURED',
+        'feat.title': 'Featured Videos',
+        'feat.tag1': 'Cantonese Opera',
+        'feat.title1': 'The Water Sleeves: A Century of Inheritance in Every Gesture',
+        'feat.tag2': 'Lion Dance',
+        'feat.title2': 'The Lion Leaps: Crafting and Dancing the Foshan Lion Head',
+        'feat.tag3': 'Embroidery',
+        'feat.title3': 'Between Needles: A Day in the Life of a Cantonese Embroidery Master',
+        'late.label': 'LATEST',
+        'late.title': 'Latest Releases',
+        'ai.title': 'AI Heritage Assistant',
+        'ai.desc': 'Want to learn the history of a heritage craft? Wondering where to experience a lion dance class? Ask the AI assistant for intelligent answers about Lingnan\'s intangible cultural heritage.',
+        'ai.cta': 'Start Chatting',
+        'footer.copy': '© 2024 Lingnan Heritage — What should not be forgotten',
+        'footer.about': 'About',
+        'footer.contact': 'Contact',
+        'footer.privacy': 'Privacy'
+      }
+    };
+
+    let currentLang = 'zh';
+
+    function toggleLang() {
+      currentLang = currentLang === 'zh' ? 'en' : 'zh';
+      applyLang();
+    }
+
+    function applyLang() {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[currentLang][key]) {
+          el.textContent = i18n[currentLang][key];
+        }
+      });
+      document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : 'en';
+    }
+  </script>
+
+</body>
+</html>

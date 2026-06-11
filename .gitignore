@@ -36,6 +36,17 @@ yarn-error.log*
 # vercel
 .vercel
 
+# database
+*.db
+*.db-journal
+
+# prisma generated
+/src/generated/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# project docs (local only)
+CLAUDE.md
+/docs

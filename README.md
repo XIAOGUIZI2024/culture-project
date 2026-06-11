@@ -1,36 +1,99 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 岭南遗韵 — 非遗文化视频网站
 
-## Getting Started
+展示岭南非物质文化遗产的视频分享平台，支持中英文双语切换，集成 AI 问答助手。
 
-First, run the development server:
+## 功能特性
+
+- 🎬 非遗文化视频浏览与播放
+- 🌐 中英文双语切换（next-intl）
+- 🤖 AI 问答助手（DeepSeek）
+- 👍 视频点赞与评论
+- 🔐 管理员后台（视频管理、数据统计）
+- 🎨 中国风暗色主题设计
+
+## 技术栈
+
+| 层级 | 技术 |
+|---|---|
+| 全栈框架 | Next.js 16 + App Router |
+| 前端语言 | TypeScript |
+| 前端 UI | Tailwind CSS v4 |
+| 数据库 | SQLite |
+| ORM | Prisma v7 |
+| 国际化 | next-intl v4 |
+| AI | DeepSeek API |
+| 认证 | jose (JWT) |
+
+## 快速开始
+
+### 1. 安装依赖
+
+```bash
+npm install
+```
+
+### 2. 配置环境变量
+
+复制 `.env` 文件并修改必要配置：
+
+```env
+# 数据库
+DATABASE_URL="file:./dev.db"
+
+# 管理员凭据
+ADMIN_USERNAME="admin"
+ADMIN_PASSWORD="your-password"
+
+# JWT 密钥
+JWT_SECRET="your-jwt-secret"
+
+# DeepSeek AI（不配置则 AI 助手显示配置中提示）
+DEEPSEEK_API_KEY="your-deepseek-api-key"
+DEEPSEEK_API_URL="https://api.deepseek.com/v1/chat/completions"
+```
+
+### 3. 初始化数据库
+
+```bash
+npm run db:migrate   # 创建数据库表结构
+npm run db:seed      # 填充示例数据
+```
+
+### 4. 启动开发服务器
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+访问 http://localhost:3000 查看网站。
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 项目结构
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+src/
+├── app/
+│   ├── [locale]/        # 国际化页面（首页、视频详情、AI 助手）
+│   ├── admin/           # 管理后台（独立于国际化路径）
+│   ├── api/             # API 路由
+│   ├── layout.tsx       # 根布局（<html>/<body>）
+│   └── page.tsx         # 根页面（重定向到 /zh）
+├── components/          # 组件（按领域组织）
+├── i18n/                # 国际化配置与路由
+└── lib/                 # 工具库（数据库、认证、中间件）
+```
 
-## Learn More
+## 常用命令
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm run dev          # 启动开发服务器
+npm run build        # 生产构建
+npm run start        # 启动生产服务器
+npm run lint         # ESLint 检查
+npm run db:migrate   # 运行数据库迁移
+npm run db:seed      # 填充种子数据
+npm run db:reset     # 重置数据库
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 管理后台
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+访问 `/admin` 进入管理后台，使用 `.env` 中配置的管理员凭据登录。
